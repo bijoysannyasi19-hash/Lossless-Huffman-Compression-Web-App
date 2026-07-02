@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lossless Text Compression Engine</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="toast" class="toast">Action completed!</div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-compress brand-icon"></i>
+                <h1>Huffman Engine</h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">
+                    <i class="fa-solid fa-gauge"></i>
+                    <span>Dashboard</span>
+                </a>
+                <!-- Light/Dark Mode Toggle Feature -->
+                <div class="theme-toggle-container">
+                    <button id="theme-toggle-btn" class="btn btn-outline" style="width: 100%; margin-top: 20px;">
+                        <i class="fa-solid fa-sun"></i> Toggle Theme
+                    </button>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Pure Client-Side JS</p>
+                <p>O(N log N) Efficiency</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <h2>Compression Dashboard</h2>
+                <div class="stats-overview">
+                    <div class="stat-badge">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span id="stat-time">0 ms</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="workspace-grid">
+                <!-- Card 1: Input -->
+                <section class="dashboard-card card-input">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-file-lines"></i> Input Data</h2>
+                        <span class="char-count" id="char-count">0 chars</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Text Pre-Processing Toolbar -->
+                        <div class="toolbar">
+                            <button id="btn-lower" class="btn btn-small">Lowercase</button>
+                            <button id="btn-upper" class="btn btn-small">Uppercase</button>
+                            <button id="btn-nospace" class="btn btn-small">Remove Spaces</button>
+                            <button id="btn-clear" class="btn btn-small btn-danger">Clear Input</button>
+                        </div>
+                        <textarea id="text-input" placeholder="Type or paste your text here to compress..."></textarea>
+                    </div>
+                    <div class="card-footer">
+                        <button id="btn-compress" class="btn btn-primary">
+                            <i class="fa-solid fa-down-left-and-up-right-to-center"></i> Compress Data
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Card 2: Huffman Tree / Codes -->
+                <section class="dashboard-card card-tree">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-network-wired"></i> Prefix Codes</h2>
+                    </div>
+                    <div class="card-body table-body">
+                        <div class="table-wrapper">
+                            <table id="codes-table">
+                                <thead>
+                                    <tr>
+                                        <th>Character</th>
+                                        <th>Frequency</th>
+                                        <th>Huffman Code</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="placeholder-row"><td colspan="3">Waiting for compression...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Card 3: Metrics -->
+                <section class="dashboard-card card-metrics">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-pie"></i> Compression Metrics</h2>
+                    </div>
+                    <div class="card-body metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-label">Original Size</span>
+                            <span class="metric-value" id="metric-original">0 bits</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Compressed Size</span>
+                            <span class="metric-value highlight" id="metric-compressed">0 bits</span>
+                        </div>
+                        <div class="metric-box full-width">
+                            <span class="metric-label">Compression Ratio</span>
+                            <span class="metric-value ratio" id="metric-ratio">0.00</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Card 4: Bitstream Output -->
+                <section class="dashboard-card card-output">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-binary"></i> Encoded Bitstream</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="bitstream-viewer" class="bitstream-viewer">
+                            Awaiting data...
+                        </div>
+                    </div>
+                    <div class="card-footer" style="display: flex; gap: 10px;">
+                        <button id="btn-decompress" class="btn btn-secondary" disabled>
+                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Decompress
+                        </button>
+                        <button id="btn-copy" class="btn btn-outline" disabled>
+                            <i class="fa-regular fa-copy"></i> Copy Bits
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Row 3: History & Diff Viewer -->
+            <div class="workspace-grid grid-2">
+                <!-- Card 5: Compression History -->
+                <section class="dashboard-card card-history">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-clock-rotate-left"></i> Session History</h2>
+                    </div>
+                    <div class="card-body table-body">
+                        <div class="table-wrapper">
+                            <table id="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Original (bits)</th>
+                                        <th>Compressed (bits)</th>
+                                        <th>Ratio</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="placeholder-row" id="history-placeholder">
+                                        <td colspan="4">No history yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Card 6: Side-by-Side Diff Viewer -->
+                <section class="dashboard-card card-diff">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-not-equal"></i> Diff Viewer (Lossless Verification)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="diff-container">
+                            <div class="diff-col">
+                                <label>Original Text</label>
+                                <textarea id="diff-orig" readonly></textarea>
+                            </div>
+                            <div class="diff-col">
+                                <label>Decompressed Text</label>
+                                <textarea id="diff-decomp" readonly></textarea>
+                            </div>
+                        </div>
+                        <div class="diff-status-container">
+                            <span id="diff-status"></span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="huffman.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
