@@ -60,6 +60,10 @@
                     <div class="card-body">
                         <!-- Text Pre-Processing Toolbar -->
                         <div class="toolbar">
+                            <input type="file" id="file-upload" accept=".txt" style="display: none;">
+                            <button id="btn-upload" class="btn btn-small" onclick="document.getElementById('file-upload').click()">
+                                <i class="fa-solid fa-upload"></i> Upload File
+                            </button>
                             <button id="btn-lower" class="btn btn-small">Lowercase</button>
                             <button id="btn-upper" class="btn btn-small">Uppercase</button>
                             <button id="btn-nospace" class="btn btn-small">Remove Spaces</button>
@@ -128,12 +132,15 @@
                             Awaiting data...
                         </div>
                     </div>
-                    <div class="card-footer" style="display: flex; gap: 10px;">
+                    <div class="card-footer" style="display: flex; gap: 10px; flex-wrap: wrap;">
                         <button id="btn-decompress" class="btn btn-secondary" disabled>
                             <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Decompress
                         </button>
                         <button id="btn-copy" class="btn btn-outline" disabled>
                             <i class="fa-regular fa-copy"></i> Copy Bits
+                        </button>
+                        <button id="btn-dl-comp" class="btn btn-outline" disabled>
+                            <i class="fa-solid fa-download"></i> Download Binary
                         </button>
                     </div>
                 </section>
@@ -183,8 +190,11 @@
                                 <textarea id="diff-decomp" readonly></textarea>
                             </div>
                         </div>
-                        <div class="diff-status-container">
+                        <div class="diff-status-container" style="display: flex; justify-content: space-between; align-items: center;">
                             <span id="diff-status"></span>
+                            <button id="btn-dl-decomp" class="btn btn-small" disabled>
+                                <i class="fa-solid fa-download"></i> Download Text
+                            </button>
                         </div>
                     </div>
                 </section>

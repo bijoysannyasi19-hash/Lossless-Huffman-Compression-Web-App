@@ -8,11 +8,14 @@ themeBtn.addEventListener('click', () => {
 });
 
 // UI Elements
+const fileUpload = document.getElementById('file-upload');
 const textInput = document.getElementById('text-input');
 const charCount = document.getElementById('char-count');
 const compressBtn = document.getElementById('btn-compress');
 const decompressBtn = document.getElementById('btn-decompress');
 const copyBitsBtn = document.getElementById('btn-copy');
+const dlCompBtn = document.getElementById('btn-dl-comp');
+const dlDecompBtn = document.getElementById('btn-dl-decomp');
 
 const statTime = document.getElementById('stat-time');
 const metricOriginal = document.getElementById('metric-original');
@@ -38,8 +41,37 @@ const diffStatus = document.getElementById('diff-status');
 let lastBitstream = "";
 let lastCodes = {};
 let originalTextCache = "";
+let decompTextCache = "";
 
 const engine = new HuffmanCompressor();
+
+// File Upload
+if(fileUpload) {
+    fileUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            textInput.value = e.target.result;
+            textInput.dispatchEvent(new Event('input'));
+            showToast('File loaded successfully!');
+        };
+        reader.readAsText(file);
+    });
+}
+
+// Download Helper
+function downloadFile(filename, content, type="text/plain") {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
 
 // Pre-processing
 textInput.addEventListener('input', () => {
@@ -55,6 +87,7 @@ btnClear.addEventListener('click', () => {
     diffOrig.value = '';
     diffDecomp.value = '';
     diffStatus.textContent = '';
+    if(fileUpload) fileUpload.value = '';
 });
 
 function showToast(msg) {
@@ -106,6 +139,7 @@ compressBtn.addEventListener('click', () => {
     
     decompressBtn.removeAttribute('disabled');
     copyBitsBtn.removeAttribute('disabled');
+    if(dlCompBtn) dlCompBtn.removeAttribute('disabled');
     
     addHistoryEntry(result.originalSize, result.compressedSize, result.ratio);
     
@@ -123,6 +157,8 @@ decompressBtn.addEventListener('click', () => {
     const t0 = performance.now();
     const decompressedText = engine.decompress(lastBitstream, lastCodes);
     const t1 = performance.now();
+    
+    decompTextCache = decompressedText;
 
     statTime.textContent = `${(t1 - t0).toFixed(2)} ms (decomp)`;
 
@@ -137,12 +173,22 @@ decompressBtn.addEventListener('click', () => {
         diffStatus.style.color = 'var(--danger-color)';
     }
     
+    if(dlDecompBtn) dlDecompBtn.removeAttribute('disabled');
+    
     showToast('Decompression verified successfully!');
 });
 
-// Copy Bits
+// Downloads and Copy
 copyBitsBtn.addEventListener('click', () => {
     navigator.clipboard.writeText(lastBitstream).then(() => {
         showToast('Bitstream copied to clipboard!');
     });
+});
+
+if(dlCompBtn) dlCompBtn.addEventListener('click', () => {
+    downloadFile('compressed_bitstream.txt', lastBitstream);
+});
+
+if(dlDecompBtn) dlDecompBtn.addEventListener('click', () => {
+    downloadFile('decompressed_output.txt', decompTextCache);
 });
